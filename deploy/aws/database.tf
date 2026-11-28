@@ -57,6 +57,6 @@ resource "aws_db_instance" "main" {
   skip_final_snapshot       = false
   final_snapshot_identifier = "${var.project}-final"
 
-  performance_insights_enabled = true
+  performance_insights_enabled = var.db_performance_insights
   apply_immediately            = false
 }

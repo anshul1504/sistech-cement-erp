@@ -74,3 +74,9 @@ variable "default_from_email" {
   type        = string
   default     = "Sistech ERP <no-reply@sistech.co.in>"
 }
+
+variable "db_performance_insights" {
+  description = "RDS Performance Insights (not available on the smallest instance classes)."
+  type        = bool
+  default     = false
+}
