@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: HTTPS everywhere, except the ERP server's IP until its domain + certificate are live.
+     Remove the domain-config (and build with -PsistechBaseUrl=https://<domain>) once HTTPS is set up. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">54.206.160.244</domain>
+    </domain-config>
+</network-security-config>
