@@ -22,6 +22,12 @@ variable "github_repo" {
   default     = "anshul1504/sistech-cement-erp"
 }
 
+variable "github_sub_prefix" {
+  description = "Immutable OIDC subject prefix of the repository (gh api repos/<owner>/<repo>/actions/oidc/customization/sub → sub_claim_prefix)."
+  type        = string
+  default     = "repo:anshul1504@68640682/sistech-cement-erp@1441518500"
+}
+
 variable "create_github_oidc_provider" {
   description = "Create the GitHub Actions OIDC provider. Set false if this AWS account already has token.actions.githubusercontent.com."
   type        = bool

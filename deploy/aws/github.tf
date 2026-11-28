@@ -26,7 +26,11 @@ resource "aws_iam_role" "github_deploy" {
     Condition = {
       StringEquals = {
         "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-        "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:environment:production"
+        # GitHub sends the immutable form (owner@id/repo@id) when the repository uses immutable subjects; both are pinned.
+        "token.actions.githubusercontent.com:sub" = compact([
+          "repo:${var.github_repo}:environment:production",
+          var.github_sub_prefix != "" ? "${var.github_sub_prefix}:environment:production" : "",
+        ])
       }
     }
   }] })
