@@ -16,3 +16,5 @@ test-results/
 *.jks
 *.p12
 .secret-*.json
+tfplan
+*.tfplan

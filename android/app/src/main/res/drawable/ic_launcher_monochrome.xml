@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour version of the Sistech logo for Android themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="21.358" android:translateY="43.119" android:scaleX="0.06843" android:scaleY="0.06843">
+        <group android:translateX="280" android:translateY="5" android:scaleX="1.72" android:scaleY="1.72">
+            <path android:fillColor="#FF000000" android:pathData="M0 90 88 8Q92 4 96 8L186 90H150L92 38 34 90Z"/>
+            <path android:fillColor="#FF000000" android:pathData="m117 20 19-16q4-4 8 0l96 78-26 9-74-61-7 6Z"/>
+        </group>
+        <group android:translateX="24" android:translateY="183"><path android:fillColor="#FF000000" android:pathData="M120 0H40C15 0 0 16 0 40s15 38 40 38h40c9 0 14 5 14 12s-5 12-14 12H4v28h80c26 0 40-16 40-40s-14-39-40-39H43c-9 0-14-5-14-12s5-11 14-11h77Z"/></group>
+        <group android:translateX="170" android:translateY="183"><path android:fillColor="#FF000000" android:pathData="M0 0h30v130H0Z"/></group>
+        <group android:translateX="222" android:translateY="183"><path android:fillColor="#FF000000" android:pathData="M120 0H40C15 0 0 16 0 40s15 38 40 38h40c9 0 14 5 14 12s-5 12-14 12H4v28h80c26 0 40-16 40-40s-14-39-40-39H43c-9 0-14-5-14-12s5-11 14-11h77Z"/></group>
+        <group android:translateX="368" android:translateY="183"><path android:fillColor="#FF000000" android:pathData="M0 0h124v28H77v102H47V28H0Z"/></group>
+        <group android:translateX="514" android:translateY="183"><path android:fillColor="#FF000000" android:pathData="M124 0H46C17 0 0 22 0 65s17 65 46 65h78v-28H49c-11 0-17-7-19-23h94V51H30c2-16 8-23 19-23h75Z"/></group>
+        <group android:translateX="660" android:translateY="183"><path android:fillColor="#FF000000" android:pathData="M124 0H47C17 0 0 23 0 65s17 65 47 65h77v-28H50c-14 0-20-12-20-37s6-37 20-37h74Z"/></group>
+        <group android:translateX="806" android:translateY="183"><path android:fillColor="#FF000000" android:pathData="M0 0h30v51h64V0h30v130H94V79H30v51H0Z"/></group>
+    </group>
+</vector>

@@ -15,6 +15,7 @@ if not DEBUG and SECRET_KEY == 'local-development-only-change-before-deployment'
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',')
 INSTALLED_APPS = ['django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes', 'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles', 'erp', 'accounts.apps.AccountsConfig']
 MIDDLEWARE = ['django.middleware.security.SecurityMiddleware', 'django.contrib.sessions.middleware.SessionMiddleware', 'django.middleware.common.CommonMiddleware', 'django.middleware.csrf.CsrfViewMiddleware', 'django.contrib.auth.middleware.AuthenticationMiddleware', 'django.contrib.messages.middleware.MessageMiddleware', 'django.middleware.clickjacking.XFrameOptionsMiddleware']
+MIDDLEWARE.append('config.middleware.PrivateNoCacheMiddleware')
 ROOT_URLCONF = 'config.urls'
 MIDDLEWARE.insert(MIDDLEWARE.index('django.contrib.auth.middleware.AuthenticationMiddleware') + 1, 'accounts.middleware.RequireVerifiedEmailSessionMiddleware')
 MIDDLEWARE.insert(MIDDLEWARE.index('accounts.middleware.RequireVerifiedEmailSessionMiddleware') + 1, 'accounts.middleware.SensitiveActionMiddleware')
