@@ -74,7 +74,7 @@ class _Billable:
 def create_invoice(user, order, billables, transport, dispatch=None):
     """Atomically snapshot an authorized sale and settle its customer advances."""
     permitted(user, 'post_invoice')
-    order = Order.objects.select_for_update().select_related('site', 'partner').get(pk=order.pk)
+    order = Order.objects.select_for_update(of=('self',)).select_related('site', 'partner').get(pk=order.pk)
     require_site(user, order.site)
     if dispatch is None:
         problems = invoice_blockers(order)
@@ -110,7 +110,7 @@ def create_invoice(user, order, billables, transport, dispatch=None):
 def post_invoice(user, order_pk, transport):
     """Whole-order invoice for plants that dispatch without the weighbridge flow."""
     permitted(user, 'post_invoice')
-    order = Order.objects.select_for_update().select_related('site', 'partner').get(pk=order_pk)
+    order = Order.objects.select_for_update(of=('self',)).select_related('site', 'partner').get(pk=order_pk)
     require_site(user, order.site)
     problems = invoice_blockers(order)
     if problems:

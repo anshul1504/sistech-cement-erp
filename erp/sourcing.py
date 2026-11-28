@@ -59,7 +59,7 @@ def save_contract(user, partner, site, product, rate, valid_from, valid_to=None,
 
 @transaction.atomic
 def decide_contract(user, pk, approve, note=''):
-    c = SupplyContract.objects.select_for_update().select_related('site', 'product', 'partner').get(pk=pk)
+    c = SupplyContract.objects.select_for_update(of=('self',)).select_related('site', 'product', 'partner').get(pk=pk)
     require_site(user, c.site)
     authorize(user, 'approve_supplycontract', c.site, makers=(c.created_by_id,), reference=f'contract:{c.pk}')
     if c.status != 'draft':

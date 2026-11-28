@@ -33,7 +33,7 @@ def scope(qs,user,prefix=''):
 def _lock(user,pk):
     header=SalesProject.objects.only('site_id').get(pk=pk);require_site(user,header.site)
     Site.objects.select_for_update().get(pk=header.site_id)
-    project=SalesProject.objects.select_for_update().select_related('site','owner','partner','lead').get(pk=pk)
+    project=SalesProject.objects.select_for_update(of=('self',)).select_related('site','owner','partner','lead').get(pk=pk)
     if project.owner_id!=user.pk and not user.is_superuser and not user.has_perm('erp.view_team_projects'):raise PermissionDenied
     return project
 

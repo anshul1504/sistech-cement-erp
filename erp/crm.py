@@ -43,7 +43,7 @@ def lead_scope(qs, user, prefix=''):
 
 
 def _lead(user, pk):
-    lead = CRMLead.objects.select_for_update().select_related('site', 'owner', 'partner').get(pk=pk)
+    lead = CRMLead.objects.select_for_update(of=('self',)).select_related('site', 'owner', 'partner').get(pk=pk)
     require_site(user, lead.site)
     if lead.merged_into_id:raise ValidationError('This duplicate is retained read-only. Continue work on its canonical CRM record.')
     if lead.owner_id != user.pk and not (user.is_superuser or user.has_perm('erp.view_team_crm')):
@@ -59,7 +59,7 @@ def _lock():
 def _application(user, pk, permission):
     permitted(user, permission)
     _lock()
-    app = DealerApplication.objects.select_for_update().select_related('lead', 'site', 'partner').get(pk=pk)
+    app = DealerApplication.objects.select_for_update(of=('self',)).select_related('lead', 'site', 'partner').get(pk=pk)
     app.lead = _lead(user, app.lead_id)
     return app
 

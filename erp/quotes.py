@@ -101,7 +101,7 @@ def save(user, data, lines, q=None):
 
 
 def _lock(user, pk):
-    q = Quotation.objects.select_for_update().select_related('site', 'partner', 'lead').get(pk=pk)
+    q = Quotation.objects.select_for_update(of=('self',)).select_related('site', 'partner', 'lead').get(pk=pk)
     require_site(user, q.site)
     return q
 

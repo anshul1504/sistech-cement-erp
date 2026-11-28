@@ -22,7 +22,21 @@ from erp import deposit_views as dpv
 from erp import tds_views as tdv
 from accounts.auth_views import SignInView
 from django.views.generic import RedirectView
+from django.db import connection
+from django.http import HttpResponse
+from django.views.decorators.cache import never_cache
+
+
+@never_cache
+def healthz(request):
+    """Load-balancer / Docker health check: the app answers and the database is reachable."""
+    with connection.cursor() as c:
+        c.execute('SELECT 1')
+    return HttpResponse('ok', content_type='text/plain')
+
+
 urlpatterns = [
+    path('healthz/', healthz, name='healthz'),
     # Mobile API v1 (Android apps)
     path('api/v1/auth/login/', apa.login, name='api_login'),
     path('api/v1/auth/verify/', apa.verify, name='api_verify'),

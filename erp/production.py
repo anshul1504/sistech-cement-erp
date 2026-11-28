@@ -157,7 +157,7 @@ def create_order(user, site, product, planned_quantity, shift, line='', planned_
 
 
 def _lock(pk, user):
-    obj = Production.objects.select_for_update().select_related('site', 'product', 'recipe').get(pk=pk)
+    obj = Production.objects.select_for_update(of=('self',)).select_related('site', 'product', 'recipe').get(pk=pk)
     require_site(user, obj.site)
     return obj
 

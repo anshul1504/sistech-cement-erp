@@ -96,7 +96,7 @@ def position(sites, product_filter=None):
 # ---------- Transfers ----------
 
 def _lock(pk):
-    return StockTransfer.objects.select_for_update().select_related('from_site', 'to_site').get(pk=pk)
+    return StockTransfer.objects.select_for_update(of=('self',)).select_related('from_site', 'to_site').get(pk=pk)
 
 
 def _state(t, *allowed):
@@ -292,7 +292,7 @@ def report_damage(user, site, product, quantity, reason, location, owner, descri
 
 @transaction.atomic
 def decide_damage(user, pk, recovered, scrapped, note):
-    d = DamageReport.objects.select_for_update().select_related('site', 'product').get(pk=pk)
+    d = DamageReport.objects.select_for_update(of=('self',)).select_related('site', 'product').get(pk=pk)
     require_site(user, d.site)
     authorize(user, 'decide_damagereport', d.site, makers=(d.created_by_id,), reference=d.number)
     recovered, scrapped = Decimal(recovered or 0), Decimal(scrapped or 0)
@@ -321,7 +321,7 @@ from .models import StockCount, StockCountLine, StockMovement  # noqa: E402
 
 
 def _count_lock(pk):
-    return StockCount.objects.select_for_update().select_related('site').get(pk=pk)
+    return StockCount.objects.select_for_update(of=('self',)).select_related('site').get(pk=pk)
 
 
 @transaction.atomic

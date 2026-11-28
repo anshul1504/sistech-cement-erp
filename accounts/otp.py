@@ -100,7 +100,7 @@ def verify_challenge(request, code):
         return None, 'Your sign-in session has ended. Start again.'
     # Match issuance lock order (user, then challenge) to avoid resend deadlocks.
     current_user = get_user_model().objects.select_for_update().get(pk=pending.user_id)
-    challenge = EmailOTPChallenge.objects.select_for_update().select_related('user').get(pk=pending.pk)
+    challenge = EmailOTPChallenge.objects.select_for_update(of=('self',)).select_related('user').get(pk=pending.pk)
     now = timezone.now()
     if (not access_allowed(current_user) or current_user.email.casefold() != challenge.email.casefold()
             or not constant_time_compare(challenge.credential_hash, fingerprint(current_user.password, 'password'))):

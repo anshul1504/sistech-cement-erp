@@ -102,7 +102,7 @@ def queue():
 def accept(user, pk, site):
     if not order_permission(user, 'Sale', 'create'):
         raise PermissionDenied
-    req = DealerOrderRequest.objects.select_for_update().select_related('partner').get(pk=pk)
+    req = DealerOrderRequest.objects.select_for_update(of=('self',)).select_related('partner').get(pk=pk)
     if req.status != 'submitted':
         raise ValidationError('This request is no longer waiting.')
     if not site or not my_sites(user).filter(pk=site.pk).exists():

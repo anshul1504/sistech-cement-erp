@@ -45,7 +45,7 @@ def approved_so_far(version, partner):
 @transaction.atomic
 def create_batch(user, evaluation_pk, note=''):
     _need(user, 'add_schemeentitlementbatch')
-    ev = SchemeEvaluation.objects.select_for_update().select_related('version__scheme').get(pk=evaluation_pk)
+    ev = SchemeEvaluation.objects.select_for_update(of=('self',)).select_related('version__scheme').get(pk=evaluation_pk)
     v = ev.version
     require_site(user, v.scheme.site)
     if hasattr(ev, 'batch'):
@@ -82,7 +82,7 @@ def create_batch(user, evaluation_pk, note=''):
 @transaction.atomic
 def decide_batch(user, pk, approve, note=''):
     require_company_finance(user)
-    b = SchemeEntitlementBatch.objects.select_for_update().select_related('version__scheme__site').get(pk=pk)
+    b = SchemeEntitlementBatch.objects.select_for_update(of=('self',)).select_related('version__scheme__site').get(pk=pk)
     require_site(user, b.version.scheme.site)
     authorize(user, 'approve_schemeentitlementbatch', b.version.scheme.site, makers=(b.created_by_id, b.evaluation.created_by_id), reference=str(b))
     if b.status != 'submitted':
@@ -147,7 +147,7 @@ def propose_payout(user, partner, mode, bank=None, note=''):
 @transaction.atomic
 def decide_payout(user, pk, approve, reference='', note=''):
     require_company_finance(user)
-    s = SchemeSettlement.objects.select_for_update().select_related('partner', 'bank').get(pk=pk)
+    s = SchemeSettlement.objects.select_for_update(of=('self',)).select_related('partner', 'bank').get(pk=pk)
     authorize(user, 'approve_schemesettlement', makers=(s.created_by_id,), reference=s.number)
     if s.status != 'proposed':
         raise ValidationError('Only proposed payouts can be decided.')

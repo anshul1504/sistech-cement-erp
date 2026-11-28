@@ -67,7 +67,7 @@ def decide(user,pk,approve,note):
     _read(user)
     header=JournalReversalRequest.objects.only('entry_id').get(pk=pk)
     entry=JournalEntry.objects.select_for_update().get(pk=header.entry_id)
-    request=JournalReversalRequest.objects.select_for_update().select_related('entry').get(pk=pk)
+    request=JournalReversalRequest.objects.select_for_update(of=('self',)).select_related('entry').get(pk=pk)
     if request.status!='requested':raise ValidationError('This reversal request has already been decided.')
     if user.pk in makers(request):raise ValidationError('The requester and original voucher maker cannot approve/reject this reversal (maker-checker).')
     authorize(user,'approve_journalentry',makers=makers(request),reference=f'REVREQ-{request.pk:05d}')
@@ -88,7 +88,7 @@ def cancel(user,pk,note):
     _read(user)
     header=JournalReversalRequest.objects.only('entry_id').get(pk=pk)
     JournalEntry.objects.select_for_update().get(pk=header.entry_id)
-    request=JournalReversalRequest.objects.select_for_update().select_related('entry').get(pk=pk)
+    request=JournalReversalRequest.objects.select_for_update(of=('self',)).select_related('entry').get(pk=pk)
     if request.created_by_id!=user.pk and not user.is_superuser:raise PermissionDenied
     if request.status!='requested' or not (note or '').strip():raise ValidationError('Cancel a pending request with a reason.')
     request.status='cancelled';request.reviewed_by=user;request.reviewed_at=timezone.now();request.review_note=note.strip()[:300];request.save()

@@ -132,7 +132,7 @@ def _plan(user,pk):
     header=BeatPlan.objects.only('site_id').get(pk=pk)
     require_site(user,header.site)
     Site.objects.select_for_update().get(pk=header.site_id)
-    plan=BeatPlan.objects.select_for_update().select_related('site','owner').get(pk=pk)
+    plan=BeatPlan.objects.select_for_update(of=('self',)).select_related('site','owner').get(pk=pk)
     if not user.is_superuser and not user.has_perm('erp.view_team_beats') and plan.owner_id!=user.pk:
         from .beat_cover import executes
         if not executes(user,plan):raise PermissionDenied
@@ -276,7 +276,7 @@ def record_stop(user,pk,data,missed=False):
     permitted(user,'record_beatstop')
     header=BeatStop.objects.only('plan_id').get(pk=pk)
     plan=_plan(user,header.plan_id);_executor(user,plan)
-    stop=plan.stops.select_for_update().select_related('assignment__partner','assignment__territory').get(pk=pk)
+    stop=plan.stops.select_for_update(of=('self',)).select_related('assignment__partner','assignment__territory').get(pk=pk)
     if plan.status!='approved' or stop.status!='planned':raise ValidationError('Record an outstanding stop on an approved route once.')
     if plan.on>timezone.localdate():raise ValidationError('A future visit cannot be recorded as completed or missed.')
     _check_assignment(plan,stop.assignment,active=False)
@@ -319,7 +319,7 @@ def publish_promise(user,pk,note):
     from .collect import _need
     _need(user,'add_receipt')
     header=BeatStop.objects.only('plan_id').get(pk=pk);plan=_plan(user,header.plan_id)
-    stop=plan.stops.select_for_update().select_related('assignment__partner').get(pk=pk)
+    stop=plan.stops.select_for_update(of=('self',)).select_related('assignment__partner').get(pk=pk)
     if stop.collection_followup_id:return stop.collection_followup
     if stop.status!='completed' or stop.outcome!='promise' or not (note or '').strip():raise ValidationError('Review a completed field promise and record the finance finding.')
     if user.pk in [plan.owner_id,stop.recorded_by_id]:raise ValidationError('Finance review must be independent of the reported visit.')

@@ -80,7 +80,7 @@ def record_usage(user, influencer, dealer, product, bags, on, bill, site_locatio
 @transaction.atomic
 def verify_usage(user, pk, approve, note=''):
     _need(user, 'view_influencerusage')
-    u = InfluencerUsage.objects.select_for_update().select_related('influencer').get(pk=pk)
+    u = InfluencerUsage.objects.select_for_update(of=('self',)).select_related('influencer').get(pk=pk)
     if u.status != 'pending':
         raise ValidationError('Already decided.')
     if u.created_by_id == user.pk:

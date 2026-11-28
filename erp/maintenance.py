@@ -43,7 +43,7 @@ def report(user, equipment, kind, description, priority='normal', due_on=None, p
 
 
 def _lock(user, pk):
-    job = MaintenanceJob.objects.select_for_update().select_related('equipment__site').get(pk=pk)
+    job = MaintenanceJob.objects.select_for_update(of=('self',)).select_related('equipment__site').get(pk=pk)
     require_site(user, job.equipment.site)
     return job
 

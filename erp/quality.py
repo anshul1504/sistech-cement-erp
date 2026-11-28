@@ -50,7 +50,7 @@ def evidence(production):
 @transaction.atomic
 def record_result(user, production_pk, spec, value, equipment=None, sample_ref='', remarks='', retest_reason=''):
     _need(user, 'add_qualitytest')
-    p = Production.objects.select_for_update().select_related('site', 'product').get(pk=production_pk)
+    p = Production.objects.select_for_update(of=('self',)).select_related('site', 'product').get(pk=production_pk)
     require_site(user, p.site)
     if p.status in ('Planned', 'Cancelled', 'Rejected'):
         raise ValidationError(f'{p.batch} is {p.status.lower()} — results cannot be recorded.')
@@ -86,7 +86,7 @@ def record_result(user, production_pk, spec, value, equipment=None, sample_ref='
 @transaction.atomic
 def release(user, pk, decision='release', note=''):
     """decision: 'release' (all required results pass), 'deviation' (out of spec, justified) or 'reject'."""
-    p = Production.objects.select_for_update().select_related('site', 'product').get(pk=pk)
+    p = Production.objects.select_for_update(of=('self',)).select_related('site', 'product').get(pk=pk)
     require_site(user, p.site)
     authorize(user, 'release_production', p.site, makers=(p.created_by_id, p.completed_by_id), reference=p.batch)
     note = (note or '').strip()

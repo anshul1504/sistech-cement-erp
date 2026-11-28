@@ -28,7 +28,7 @@ def scope(qs, user, prefix=''):
 
 
 def _scheme(user, pk):
-    obj = IncentiveScheme.objects.select_for_update().select_related('site').get(pk=pk)
+    obj = IncentiveScheme.objects.select_for_update(of=('self',)).select_related('site').get(pk=pk)
     require_site(user, obj.site)
     return obj
 

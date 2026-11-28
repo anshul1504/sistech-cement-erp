@@ -1,0 +1,90 @@
+name: CI
+
+# Pull requests and feature branches. The Deploy workflow calls this same workflow before every production deploy.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  web:
+    name: Django tests (SQLite + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sistech
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: sistech
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sistech" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: System check and missing migrations
+        env:
+          EMAIL_OTP_ENABLED: "1"
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Deploy-mode check (production settings)
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_SECRET_KEY: ci-only-deploy-check-key-0123456789abcdefghijklmnopqrstuvwxyz
+          DJANGO_ALLOWED_HOSTS: erp.example.test
+          DJANGO_WHITENOISE: "1"
+        run: python manage.py check --deploy --fail-level ERROR
+      - name: Tests on SQLite
+        run: python manage.py test --parallel 4 --noinput
+      - name: Tests on PostgreSQL (production database engine)
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PASSWORD: ci-only-password
+          DB_SSLMODE: disable
+          DB_CONN_MAX_AGE: "0"
+        run: python manage.py test --noinput
+
+  image:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  android:
+    name: Android app builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :app:assembleDebug --no-daemon

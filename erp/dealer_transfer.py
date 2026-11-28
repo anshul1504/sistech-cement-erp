@@ -22,7 +22,7 @@ def _assignment(user,pk,lock=False):
     require_site(user,obj.site)
     if lock:
         Site.objects.select_for_update().get(pk=obj.site_id)
-        obj=DealerTerritoryAssignment.objects.select_for_update().select_related('site','territory','partner','owner').get(pk=pk)
+        obj=DealerTerritoryAssignment.objects.select_for_update(of=('self',)).select_related('site','territory','partner','owner').get(pk=pk)
     return obj
 
 

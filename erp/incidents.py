@@ -23,7 +23,7 @@ def _log(user, d, action, detail=''):
 def report(user, dispatch_pk, kind, note, location='', new_ship_to=''):
     if not (user.has_perm('erp.pod_dispatch') or user.has_perm('erp.add_dispatch')):
         raise PermissionDenied
-    d = Dispatch.objects.select_for_update().select_related('site').get(pk=dispatch_pk)
+    d = Dispatch.objects.select_for_update(of=('self',)).select_related('site').get(pk=dispatch_pk)
     require_site(user, d.site)
     return create(user, d, kind, note, location, new_ship_to)
 
@@ -48,7 +48,7 @@ def create(user, d, kind, note, location='', new_ship_to='', via=''):
 
 @transaction.atomic
 def resolve(user, pk, note):
-    x = DispatchIncident.objects.select_for_update().select_related('dispatch__site').get(pk=pk)
+    x = DispatchIncident.objects.select_for_update(of=('self',)).select_related('dispatch__site').get(pk=pk)
     if not (user.has_perm('erp.pod_dispatch') or user.has_perm('erp.add_dispatch')):
         raise PermissionDenied
     require_site(user, x.dispatch.site)
@@ -66,7 +66,7 @@ def resolve(user, pk, note):
 def decide(user, pk, approve, note=''):
     if not user.has_perm('erp.decide_dispatchincident'):
         raise PermissionDenied
-    x = DispatchIncident.objects.select_for_update().select_related('dispatch__site', 'dispatch__order__partner').get(pk=pk)
+    x = DispatchIncident.objects.select_for_update(of=('self',)).select_related('dispatch__site', 'dispatch__order__partner').get(pk=pk)
     d = Dispatch.objects.select_for_update().get(pk=x.dispatch_id)
     require_site(user, d.site)
     if x.kind not in ('diversion', 'refused') or x.status != 'open':

@@ -41,7 +41,7 @@ def _state(d, *allowed):
 
 
 def _lock(pk, user):
-    obj = Dispatch.objects.select_for_update().select_related('site', 'order', 'vehicle', 'driver', 'order__partner').get(pk=pk)
+    obj = Dispatch.objects.select_for_update(of=('self',)).select_related('site', 'order', 'vehicle', 'driver', 'order__partner').get(pk=pk)
     require_site(user, obj.site)
     return obj
 
@@ -64,7 +64,7 @@ def vehicle_problems(vehicle, exclude=None):
 def plan(user, order, vehicle, driver, quantities, transporter=None, bay='', planned_for=None, lr_number=''):
     """quantities: {OrderLine: qty}. Creates the dispatch advice and its queue token."""
     _need(user, 'add_dispatch')
-    order = Order.objects.select_for_update().select_related('site').get(pk=order.pk)
+    order = Order.objects.select_for_update(of=('self',)).select_related('site').get(pk=order.pk)
     require_site(user, order.site)
     if order.kind == 'Sale' and order.status == 'On hold':
         raise ValidationError(f'{order.number} is on hold: {order.hold_reason}')

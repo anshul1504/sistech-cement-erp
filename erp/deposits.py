@@ -87,7 +87,7 @@ def propose_refund(user, partner, amount, bank, reference, on, note):
 @transaction.atomic
 def decide_refund(user, pk, approve):
     _need(user, 'approve_depositentry')
-    e = DepositEntry.objects.select_for_update().select_related('partner', 'bank').get(pk=pk)
+    e = DepositEntry.objects.select_for_update(of=('self',)).select_related('partner', 'bank').get(pk=pk)
     if e.kind != 'refund' or e.status != 'proposed':
         raise ValidationError('Only a proposed refund can be decided.')
     if e.created_by_id == user.pk:

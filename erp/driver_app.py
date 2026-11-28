@@ -53,7 +53,7 @@ def _lock(user, pk):
     driver = driver_for(user)
     if not driver:
         raise PermissionDenied
-    d = Dispatch.objects.select_for_update().select_related('site', 'driver').filter(pk=pk, driver=driver).first()
+    d = Dispatch.objects.select_for_update(of=('self',)).select_related('site', 'driver').filter(pk=pk, driver=driver).first()
     if not d:
         raise PermissionDenied
     if d.status != 'gate_out':

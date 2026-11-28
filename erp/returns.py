@@ -44,7 +44,7 @@ def _invoice(user, pk):
     header = Invoice.objects.only('partner_id', 'site_id').get(pk=pk)
     require_site(user, header.site)
     Partner.objects.select_for_update().get(pk=header.partner_id)
-    return Invoice.objects.select_for_update().select_related('site', 'partner').get(pk=pk)
+    return Invoice.objects.select_for_update(of=('self',)).select_related('site', 'partner').get(pk=pk)
 
 
 def _lock(user, pk):

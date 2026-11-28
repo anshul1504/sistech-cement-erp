@@ -175,7 +175,7 @@ def calculate(user, plan_pk, end):
 @transaction.atomic
 def decide_run(user, pk, approve, note=''):
     _need(user, 'approve_commissionrun')
-    run = CommissionRun.objects.select_for_update().select_related('plan').get(pk=pk)
+    run = CommissionRun.objects.select_for_update(of=('self',)).select_related('plan').get(pk=pk)
     if run.status != 'draft':
         raise ValidationError('Only a calculated run can be decided.')
     if user.pk == run.created_by_id:

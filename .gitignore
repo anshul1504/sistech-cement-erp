@@ -6,3 +6,13 @@ db.sqlite3
 .env
 staticfiles/
 test-results/
+# Deployment
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.keystore
+*.jks
+*.p12
+.secret-*.json

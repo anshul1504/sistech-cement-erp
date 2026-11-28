@@ -172,7 +172,7 @@ def bridge(request, key):
     from .models import ApiWebTicket
     now = timezone.now()
     with transaction.atomic():
-        t = ApiWebTicket.objects.select_for_update().select_related('user', 'token').filter(key_hash=_hash(key)).first()
+        t = ApiWebTicket.objects.select_for_update(of=('self',)).select_related('user', 'token').filter(key_hash=_hash(key)).first()
         valid = (t is not None and not t.used_at and t.expires_at > now and not t.token.revoked_at and t.token.expires_at > now
                  and access_allowed(t.user) and t.token.credential_hash == fingerprint(t.user.password, 'password'))
         if t is not None and not t.used_at:

@@ -157,7 +157,7 @@ def log(user, partner, category, description, invoice=None, dispatch=None, produ
 
 
 def _lock(user, pk):
-    c = Complaint.objects.select_for_update().select_related('partner', 'invoice').get(pk=pk)
+    c = Complaint.objects.select_for_update(of=('self',)).select_related('partner', 'invoice').get(pk=pk)
     _require_case(user, c)
     return c
 

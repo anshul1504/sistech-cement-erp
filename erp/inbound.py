@@ -36,7 +36,7 @@ def _log(user, g, action, detail=''):
 
 
 def _lock(pk, user):
-    obj = GoodsReceipt.objects.select_for_update().select_related('site', 'order', 'supplier').get(pk=pk)
+    obj = GoodsReceipt.objects.select_for_update(of=('self',)).select_related('site', 'order', 'supplier').get(pk=pk)
     require_site(user, obj.site)
     return obj
 
@@ -71,7 +71,7 @@ def clean_vehicle(text):
 def gate_in(user, order, data, challan_qty, photo=None):
     """data: vehicle_number, driver_name, driver_mobile, transporter_name, challan_number, challan_date, eway_bill, notes. challan_qty: {OrderLine: qty}."""
     _need(user, 'add_goodsreceipt')
-    order = Order.objects.select_for_update().select_related('site', 'partner').get(pk=order.pk)
+    order = Order.objects.select_for_update(of=('self',)).select_related('site', 'partner').get(pk=order.pk)
     require_site(user, order.site)
     problems = []
     if order.kind != 'Purchase' or order.status not in RECEIVABLE:
@@ -247,7 +247,7 @@ def refresh_order(order):
 @transaction.atomic
 def release(user, line_pk, accept, reject, note):
     """Quality decision on held quantity. Accepted part enters stock; rejected part goes back to the supplier (debit note)."""
-    l = GRNLine.objects.select_for_update().select_related('grn__site', 'grn__supplier', 'product', 'po_line').get(pk=line_pk)
+    l = GRNLine.objects.select_for_update(of=('self',)).select_related('grn__site', 'grn__supplier', 'product', 'po_line').get(pk=line_pk)
     require_site(user, l.grn.site)
     g = l.grn
     authorize(user, 'release_goodsreceipt', g.site, makers=(g.posted_by_id,), reference=g.number)

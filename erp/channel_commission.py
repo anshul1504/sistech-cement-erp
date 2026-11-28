@@ -80,7 +80,7 @@ def save_rate(user, data, pk=None):
 @transaction.atomic
 def submit_rate(user, pk):
     _need(user, 'change_channelrate')
-    rate = ChannelRate.objects.select_for_update().select_related('partner').get(pk=pk)
+    rate = ChannelRate.objects.select_for_update(of=('self',)).select_related('partner').get(pk=pk)
     if rate.status not in ('draft', 'rejected'):
         raise ValidationError('Only a draft rate can be submitted.')
     if _overlaps(rate):
@@ -94,7 +94,7 @@ def submit_rate(user, pk):
 @transaction.atomic
 def decide_rate(user, pk, approve, note=''):
     _need(user, 'approve_channelrate')
-    rate = ChannelRate.objects.select_for_update().select_related('partner').get(pk=pk)
+    rate = ChannelRate.objects.select_for_update(of=('self',)).select_related('partner').get(pk=pk)
     if rate.status != 'submitted':
         raise ValidationError('Only a submitted rate can be decided.')
     if rate.created_by_id == user.pk:

@@ -11,9 +11,23 @@ android {
         applicationId = "com.sistech.erp"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI passes -PversionCode=<run number> -PversionName=<tag>; local builds keep 1 / 1.0.0.
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "1.0.0"
         buildConfigField("String", "BASE_URL", "\"${project.property("sistechBaseUrl")}\"")
+    }
+
+    // Release signing from environment variables only (GitHub Actions secrets); the keystore never lives in git.
+    val keystorePath = System.getenv("SISTECH_KEYSTORE_FILE")
+    if (keystorePath != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("SISTECH_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SISTECH_KEY_ALIAS")
+                keyPassword = System.getenv("SISTECH_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -22,6 +36,7 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

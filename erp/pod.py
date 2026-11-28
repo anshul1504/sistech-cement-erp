@@ -107,7 +107,7 @@ def propose(user,pk,values,reason,key,expected_digest):
 @transaction.atomic
 def decide(user,pk,action,note):
     header=PODCorrection.objects.only('dispatch_id').get(pk=pk);d=L._lock(header.dispatch_id,user);_read(user,d)
-    item=PODCorrection.objects.select_for_update().select_related('dispatch__site').get(pk=pk)
+    item=PODCorrection.objects.select_for_update(of=('self',)).select_related('dispatch__site').get(pk=pk)
     if item.status!='requested':raise ValidationError('This POD correction is already decided.')
     note=(note or '').strip()
     if not note or len(note)>300:raise ValidationError('Record a finding of up to 300 characters.')

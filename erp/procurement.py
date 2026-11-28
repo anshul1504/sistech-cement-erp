@@ -300,7 +300,7 @@ def _po_lines_from(quote):
 
 @transaction.atomic
 def award(user, rfq_pk, quote_pk, reason='', tolerance=ZERO, delivery_terms=''):
-    rfq = RFQ.objects.select_for_update().select_related('request', 'site').get(pk=rfq_pk)
+    rfq = RFQ.objects.select_for_update(of=('self',)).select_related('request', 'site').get(pk=rfq_pk)
     require_site(user, rfq.site)
     authorize(user, 'award_rfq', rfq.site, makers=(rfq.created_by_id, rfq.request.created_by_id), reference=rfq.number)
     if rfq.status != 'open':

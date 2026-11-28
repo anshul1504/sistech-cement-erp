@@ -94,7 +94,7 @@ def propose(user,source_id,target_id,reason,key,expected_digest):
 @transaction.atomic
 def decide(user,pk,action,note):
     crm._lock();header=CRMLeadMerge.objects.get(pk=pk);source,target=pair(user,header.source_id,header.target_id)
-    item=CRMLeadMerge.objects.select_for_update().select_related('source__site','target').get(pk=pk)
+    item=CRMLeadMerge.objects.select_for_update(of=('self',)).select_related('source__site','target').get(pk=pk)
     if item.status!='requested':raise ValidationError('This merge request is already decided.')
     note=(note or '').strip()
     if not note or len(note)>500:raise ValidationError('Record a review finding of up to 500 characters.')

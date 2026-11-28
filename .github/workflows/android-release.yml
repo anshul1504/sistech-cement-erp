@@ -1,0 +1,79 @@
+name: Android release
+
+# Push a tag like v1.0.1 (or run manually) → signed APK (direct install) + AAB (Play Store) on a GitHub release.
+# The ERP serves the latest APK at https://<domain>/app.
+# Needs secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# and the variable ERP_BASE_URL (https://…). See docs/DEPLOY.md.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version name, e.g. 1.0.1 (a tag v<version> is created)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version and checks
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          BASE_URL: ${{ vars.ERP_BASE_URL }}
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.1 (got '$VERSION')"; exit 1; }
+          [[ "$BASE_URL" == https://* ]] || { echo "::error::Set the ERP_BASE_URL variable to the https:// address of the ERP (release builds only talk HTTPS)."; exit 1; }
+          [ -n "$KS" ] || { echo "::error::Add the ANDROID_KEYSTORE_* secrets first (docs/DEPLOY.md)."; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build signed APK and AAB
+        working-directory: android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SISTECH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SISTECH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SISTECH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export SISTECH_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$KS" | base64 -d > "$SISTECH_KEYSTORE_FILE"
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon \
+            -PsistechBaseUrl="${{ vars.ERP_BASE_URL }}" \
+            -PversionCode=${{ steps.v.outputs.code }} -PversionName=${{ steps.v.outputs.version }}
+          rm -f "$SISTECH_KEYSTORE_FILE"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/sistech-erp.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/sistech-erp.aab"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          NOTES="Sistech ERP Android app $VERSION (build ${{ steps.v.outputs.code }}) for ${{ vars.ERP_BASE_URL }}.
+          - sistech-erp.apk: install directly on phones (allow installs from this source).
+          - sistech-erp.aab: upload to Google Play Console."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/out/sistech-erp.apk" "$RUNNER_TEMP/out/sistech-erp.aab" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/out/sistech-erp.apk" "$RUNNER_TEMP/out/sistech-erp.aab" \
+              --target "$GITHUB_SHA" --title "Sistech ERP app $VERSION" --notes "$NOTES"
+          fi

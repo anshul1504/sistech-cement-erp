@@ -146,7 +146,7 @@ def create_invoice(user, supplier, header, rows, notes=''):
                                                                           supplier_gstin=(header.get('supplier_gstin') or '').strip().upper()).exists():
         problems.append(f'An invoice from {supplier.name} dated {date:%d %b %Y} for ₹{inr(header["billed_total"])} is already entered — possible duplicate.')
     rows = {gl.pk: v for gl, v in rows.items() if v[0] and v[0] > 0}
-    fresh = {gl.pk: gl for gl in GRNLine.objects.select_for_update().filter(pk__in=rows).select_related('grn__site', 'grn__order', 'product', 'po_line')}
+    fresh = {gl.pk: gl for gl in GRNLine.objects.select_for_update(of=('self',)).filter(pk__in=rows).select_related('grn__site', 'grn__order', 'product', 'po_line')}
     rows = {fresh[pk]: v for pk, v in rows.items()}
     if not rows:
         problems.append('Enter the billed quantity for at least one received item.')
@@ -186,7 +186,7 @@ def create_invoice(user, supplier, header, rows, notes=''):
 
 @transaction.atomic
 def decide(user, pk, decision, note):
-    inv = SupplierInvoice.objects.select_for_update().select_related('supplier', 'site').get(pk=pk)
+    inv = SupplierInvoice.objects.select_for_update(of=('self',)).select_related('supplier', 'site').get(pk=pk)
     require_site(user, inv.site)
     authorize(user, 'approve_supplierinvoice', inv.site, makers=(inv.created_by_id,), reference=inv.number)
     note = (note or '').strip()
@@ -234,7 +234,7 @@ def decide(user, pk, decision, note):
 def create_debit_note(user, grn, reason, remarks, quantities, vehicle=''):
     """quantities: {GRNLine: qty}. reason 'return' sends accepted stock back; others are value claims on what was received."""
     _need(user, 'add_debitnote')
-    grn = type(grn).objects.select_for_update().select_related('site', 'supplier').get(pk=grn.pk)
+    grn = type(grn).objects.select_for_update(of=('self',)).select_related('site', 'supplier').get(pk=grn.pk)
     require_site(user, grn.site)
     remarks = (remarks or '').strip()
     problems = []
@@ -246,7 +246,7 @@ def create_debit_note(user, grn, reason, remarks, quantities, vehicle=''):
         problems.append('Describe the issue (quality report, return reference…).')
     stock = reason == 'return'
     picked = {gl.pk: Decimal(q) for gl, q in quantities.items() if q and Decimal(q) > 0}
-    fresh = {gl.pk: gl for gl in GRNLine.objects.select_for_update().filter(pk__in=picked).select_related('product', 'po_line')}
+    fresh = {gl.pk: gl for gl in GRNLine.objects.select_for_update(of=('self',)).filter(pk__in=picked).select_related('product', 'po_line')}
     picked = {fresh[pk]: q for pk, q in picked.items()}
     if not picked:
         problems.append('Enter a quantity for at least one item.')

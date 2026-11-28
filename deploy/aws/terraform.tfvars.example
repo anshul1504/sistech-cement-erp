@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (ignored by git) and adjust.
+region      = "ap-south-1"
+domain      = ""                      # e.g. "erp.sistech.co.in" — set after the DNS A record points at server_ip, then apply again
+alarm_email = ""                      # e.g. "it@sistech.co.in" — receives server / database alarms
+# instance_type     = "t3.small"
+# db_instance_class = "db.t4g.micro"
+# db_multi_az       = false

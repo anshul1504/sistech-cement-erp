@@ -1,0 +1,27 @@
+# SITE_ADDRESS is the ERP domain (e.g. erp.sistech.co.in → automatic HTTPS) or ":80" before DNS is ready.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Android app download: https://<domain>/app → latest signed APK from the GitHub release.
+	@app path /app /app/
+	redir @app {$APK_URL} 302
+
+	request_body {
+		max_size 12MB
+	}
+
+	reverse_proxy web:8000 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	header {
+		-Server
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

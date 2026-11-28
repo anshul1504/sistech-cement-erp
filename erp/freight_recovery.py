@@ -102,7 +102,7 @@ def propose(user,bill_id,on,reason,key,expected_digest=None):
 def decide(user,pk,approve,note):
     _read(user)
     header=FreightRecoveryAdjustment.objects.only('bill_id').get(pk=pk);bill=_lock(header.bill_id)
-    request=FreightRecoveryAdjustment.objects.select_for_update().select_related('bill').get(pk=pk)
+    request=FreightRecoveryAdjustment.objects.select_for_update(of=('self',)).select_related('bill').get(pk=pk)
     if request.status!='requested':raise ValidationError('This recovery request has already been decided.')
     if user.pk in makers(request):raise ValidationError('The request and original bill makers cannot decide this recovery (maker-checker).')
     authorize(user,'approve_freightbill',makers=makers(request),reference=f'FRREC-{request.pk:05d}')

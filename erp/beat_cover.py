@@ -87,7 +87,7 @@ def decide(user, pk, approve, note):
     from . import beats
     header = BeatExecutionCover.objects.get(pk=pk)
     plan = beats._plan(user,header.plan_id)
-    obj = BeatExecutionCover.objects.select_for_update().select_related('plan').get(pk=pk)
+    obj = BeatExecutionCover.objects.select_for_update(of=('self',)).select_related('plan').get(pk=pk)
     if not can_review(user,obj):raise PermissionDenied
     authorize(user,'approve_beatplan',plan.site,makers=makers(obj),reference=plan.number)
     if obj.status!='submitted' or not (note or '').strip():raise ValidationError('Review a pending cover with a finding.')

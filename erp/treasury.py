@@ -165,7 +165,7 @@ def propose(user, payee, bank, picks, mode='neft', on=None, note=''):
 @transaction.atomic
 def decide(user, pk, approve, note=''):
     require_company_finance(user)
-    pay = SupplierPayment.objects.select_for_update().select_related('payee').get(pk=pk)
+    pay = SupplierPayment.objects.select_for_update(of=('self',)).select_related('payee').get(pk=pk)
     authorize(user, 'approve_supplierpayment', makers=(pay.created_by_id,), reference=pay.number)
     if pay.status != 'proposed' and not (not approve and pay.status == 'approved'):
         raise ValidationError('Only proposed payments can be approved; proposed or approved payments can be cancelled.')
